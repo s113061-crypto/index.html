@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的益智拼圖遊戲</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #f0f2f5; }
+        h1 { color: #333; }
+        #game-board { 
+            display: grid; 
+            grid-template-columns: repeat(4, 80px); 
+            grid-template-rows: repeat(4, 80px); 
+            gap: 10px; 
+            background-color: #bbada0; 
+            padding: 10px; 
+            border-radius: 6px;
+        }
+        .tile { 
+            width: 80px; height: 80px; 
+            background-color: #eee4da; 
+            color: #776e65; 
+            display: flex; justify-content: center; align-items: center; 
+            font-size: 24px; font-weight: bold; cursor: pointer; border-radius: 4px;
+        }
+        .tile.empty { background-color: #cdc1b4; cursor: default; }
+        button { margin-top: 20px; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h1>數字推盤遊戲</h1>
+    <div id="game-board"></div>
+    <button onclick="shuffleGame()">重新洗牌</button>
+
+    <script>
+        const board = document.getElementById('game-board');
+        let tiles = [...Array(15).keys()].map(i => i + 1).concat(null);
+
+        function render() {
+            board.innerHTML = '';
+            tiles.forEach((tile, index) => {
+                const div = document.createElement('div');
+                div.className = `tile ${tile === null ? 'empty' : ''}`;
+                div.textContent = tile || '';
+                div.onclick = () => moveTile(index);
+                board.appendChild(div);
+            });
+        }
+
+        function moveTile(index) {
+            const emptyIndex = tiles.indexOf(null);
+            const isAdjacent = [1, -1, 4, -4].some(offset => 
+                index + offset === emptyIndex && 
+                !(index % 4 === 3 && offset === 1) && 
+                !(index % 4 === 0 && offset === -1)
+            );
+
+            if (isAdjacent) {
+                [tiles[index], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[index]];
+                render();
+                checkWin();
+            }
+        }
+
+        function shuffleGame() {
+            tiles.sort(() => Math.random() - 0.5);
+            render();
+        }
+
+        function checkWin() {
+            const win = tiles.slice(0, 15).every((t, i) => t === i + 1);
+            if (win && tiles[15] === null) alert('恭喜過關！');
+        }
+
+        render();
+    </script>
+</body>
+</html>
